@@ -317,6 +317,7 @@ data dir; `create_workout` and `update_workout` flag any avoided exercise they w
 | `get_workout` | One workout's full prescription |
 | `create_workout` | Create a workout (verified by reading it back) |
 | `update_workout` | Edit a workout in place |
+| `update_workout_rests` | Preview rest between exercises. Pass `template_id`, `seconds` (0–600) and `preview=false` to save. The final exercise and rests within each exercise stay unchanged. |
 | `delete_workout` | Delete a workout |
 | `schedule_workout` | Put a workout on a day |
 | `unschedule_workout` | Take a workout off a day |
@@ -331,12 +332,16 @@ data dir; `create_workout` and `update_workout` flag any avoided exercise they w
 | `get_off_machine_log` | Off-machine workouts logged between two dates |
 | `delete_off_machine_day` | Remove one day from the off-machine log (never touches Speediance) |
 
+For example, preview a two-minute transition with `update_workout_rests(template_id=code, seconds=120)`.
+The tool refuses ambiguous legacy kg loads before writing. After saving, check `verified` and
+`mismatches` before training. A mismatch reports an existing write and does not roll it back.
+
 19 of these use GM Manager's tool names and, for most, its parameter names (`template_id`, `groupId`,
 `add`...), so prompts written for GM Manager keep working: `check_connection`, `get_calendar`,
 `get_session_detail`, `get_exercise_history`, `get_athlete_snapshot`, `get_strength_profile`, `list_exercises`,
 `mark_exercise`, `list_my_workouts`, `get_workout`, `create_workout`, `update_workout`, `delete_workout`,
 `schedule_workout`, `suggest_load`, `get_preferences`, `set_preferences`, `remember_fact` and `forget_fact`.
-The other 13 are new: `get_heart_rate`, `get_training_stats`, `compare_sessions`, `get_exercise`,
+The other 14 are new: `update_workout_rests`, `get_heart_rate`, `get_training_stats`, `compare_sessions`, `get_exercise`,
 `list_accessories`, `unschedule_workout`, `browse_programs`, `list_facts`, `import_facts`,
 `get_muscle_balance`, `log_off_machine_workout`, `get_off_machine_log` and `delete_off_machine_day`.
 `set_preferences`,
