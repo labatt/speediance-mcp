@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import io
+import json
 import os
 import shutil
 import tempfile
@@ -22,7 +23,7 @@ from tests.helpers import CREDS, FakeSpeediance, api_error, make_app
 EXPECTED_TOOLS = {
     "check_connection", "get_calendar", "get_session_detail", "get_exercise_history", "get_athlete_snapshot",
     "get_strength_profile", "list_exercises", "mark_exercise", "list_my_workouts", "get_workout",
-    "create_workout", "update_workout", "delete_workout", "schedule_workout", "suggest_load",
+    "create_workout", "update_workout", "update_workout_rests", "delete_workout", "schedule_workout", "suggest_load",
     "get_preferences", "set_preferences", "remember_fact", "forget_fact", "list_facts", "import_facts",
     "unschedule_workout", "get_training_stats", "compare_sessions", "browse_programs", "get_exercise",
     "list_accessories", "get_heart_rate", "get_muscle_balance",
@@ -31,7 +32,7 @@ EXPECTED_TOOLS = {
 
 
 class TestServer(unittest.TestCase):
-    def test_exactly_the_32_tools_with_descriptions(self):
+    def test_exactly_the_33_tools_with_descriptions(self):
         app, _ = make_app(self)
         tools = asyncio.run(build_server(app).list_tools())
         self.assertEqual({t.name for t in tools}, EXPECTED_TOOLS)
@@ -57,7 +58,7 @@ class TestServer(unittest.TestCase):
     def test_calls_route_through_the_app(self):
         app, _ = make_app(self)
         result = asyncio.run(build_server(app).call_tool("get_training_stats", {"start": "2026-08-01", "end": "2026-08-31"}))
-        self.assertIn('"sessions": 4', result.content[0].text)
+        self.assertEqual(json.loads(result.content[0].text)["sessions"], 4)
 
     def test_expired_session_mid_conversation_says_how_to_fix(self):
         routes = fx.standard_routes()
